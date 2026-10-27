@@ -42,6 +42,7 @@ defs = {
    "reevaluate_after": {"type": "string", "description": "ISO 8601 duration, e.g. PT5M"}}, ["description"]),
  "option": obj({
    "id": {"$ref": "#/$defs/id"}, "description": STR,
+   "rank": {"type": "integer", "minimum": 1, "description": "PROPOSED. Producer preference, 1 = most preferred. Unique within the record. Agents use it to choose the next option when a preferred one is unavailable or not approved."},
    "proposed_by_ref": {"$ref": "#/$defs/id"},
    "supporting_evidence_refs": ids(), "opposing_evidence_refs": ids(),
    "objectives_advanced_refs": ids(), "objectives_compromised_refs": ids(),
@@ -50,7 +51,7 @@ defs = {
    "tested_status": obj({"status": {"enum": ["production", "load_test", "never", "unknown"]},
        "evidence_refs": ids()}, ["status"]),
    "time_to_effect": {"type": "string", "description": "PROPOSED. ISO 8601 duration."}},
-   ["id", "description", "supporting_evidence_refs", "opposing_evidence_refs", "objectives_advanced_refs",
+   ["id", "rank", "description", "supporting_evidence_refs", "opposing_evidence_refs", "objectives_advanced_refs",
     "objectives_compromised_refs", "possible_outcomes", "uncertainties"]),
  "rejected_option": obj({"option_ref": {"$ref": "#/$defs/id"}, "rationale": STR}, ["option_ref", "rationale"]),
  "fallback_option": obj({"option_ref": {"$ref": "#/$defs/id"},

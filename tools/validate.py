@@ -90,6 +90,13 @@ def check(rec):
     else:
         if sel or rej or fb: errs.append(f"decision.status is '{d['status']}' but selected/rejected/fallback options are recorded")
     all_opts = {o["id"] for o in rec["options"]}
+    ranks = sorted(o["rank"] for o in rec["options"])
+    if ranks != list(range(1, len(ranks) + 1)):
+        errs.append(f"option ranks must be unique and run 1..{len(ranks)}; got {ranks}")
+    elif d["status"] == "made" and sel:
+        top = min(o["rank"] for o in rec["options"] if o["id"] in sel)
+        if top != 1 and not d.get("rationale"):
+            errs.append("selected option is not rank 1 but decision.rationale does not say why")
     approvals = {}
     for a in da["approvals"]: approvals.setdefault(a["requirement_ref"], []).append(a["result"])
     for q in da["requirements"]:

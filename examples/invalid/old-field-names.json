@@ -118,6 +118,7 @@
   "options": [
     {
       "id": "opt-global-rl",
+      "rank": 1,
       "description": "Apply global rate limiting",
       "proposed_by_ref": "actor-sre-agent",
       "supporting_evidence_refs": [],
@@ -141,6 +142,7 @@
     },
     {
       "id": "opt-throttle-reco",
+      "rank": 2,
       "description": "Throttle recommendation traffic",
       "proposed_by_ref": "actor-commander",
       "supporting_evidence_refs": [],

@@ -58,6 +58,7 @@
   "options": [
     {
       "id": "option-001",
+      "rank": 1,
       "description": "Scale the cache",
       "supporting_evidence_refs": [
         "evidence-001"
@@ -72,6 +73,7 @@
     },
     {
       "id": "option-002",
+      "rank": 2,
       "description": "Switch to degraded mode",
       "supporting_evidence_refs": [],
       "opposing_evidence_refs": [],

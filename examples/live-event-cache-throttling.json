@@ -97,6 +97,7 @@
   "options": [
     {
       "id": "opt-scale",
+      "rank": 1,
       "description": "Scale up the cache cluster",
       "tested_status": {
         "status": "load_test",
@@ -126,6 +127,7 @@
     },
     {
       "id": "opt-degraded",
+      "rank": 2,
       "description": "Emergency switch to degraded experience",
       "time_to_effect": "PT5M",
       "tested_status": {

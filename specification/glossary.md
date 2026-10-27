@@ -31,10 +31,11 @@ A decision record is a JSON document. It captures enough information for someone
 | `options[].opposing_evidence_refs` | Evidence against an option | Previous scaling failures |
 | `options[].objectives_advanced_refs` | Objectives the option helps achieve | Maintain availability |
 | `options[].objectives_compromised_refs` | Objectives the option could undermine | Preserve full customer experience |
+| `options[].rank` | Producer's preference order; 1 is most preferred. Tells an agent what to try next when the preferred option is unavailable or not approved | Rank 1: global rate limiting; rank 2: throttle recommendations |
 | `options[].possible_outcomes` | Anticipated results, including benefits and harms | Throttling clears; scaling fails |
 | `options[].uncertainties` | What is unknown about the option | Whether scaling completes safely at peak |
 | `recommendation.recommended_option_refs` | What was recommended | Scale cache |
 | `decision.selected_option_refs` | What was actually chosen | Scale cache |
 | `decision.rejected_options` | Options rejected and why | Degraded mode rejected as the initial action because it reduces experience quality |
-| `decision.fallback_options` | Backup options and activation conditions | Activate degraded mode if scaling fails |
+| `decision.fallback_options` | Options held in reserve, with the conditions that trigger them (their order comes from `options[].rank`) | Activate degraded mode if scaling fails |
 | `outcomes` | What actually happened afterward | Throttling cleared; full experience preserved |

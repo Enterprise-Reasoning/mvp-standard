@@ -26,11 +26,11 @@ Plain-English meaning of each part: see `glossary.md`.
 | `question`, `event`, `context` | both | baseline/constraints in `context` |
 | `evidence` | both | Observations. MUST have source and time when known; `limitations` for caveats |
 | `claims` | both | Beliefs. MUST reference supporting `evidence_refs`; uncertainty is explicit |
-| `options` | reviewer | Every serious option: supporting/opposing evidence, objectives advanced/compromised, possible outcomes, uncertainties |
+| `options` | reviewer | Every serious option: `rank` (PROPOSED; preference order), supporting/opposing evidence, objectives advanced/compromised, possible outcomes, uncertainties |
 | `reasoning` | reviewer | Reviewable steps; each has a producer (a contributor) |
 | `recommendation` | governing | A proposal. MUST NOT be read as an approved decision |
 | `decision_authority` | governing | Requirements and approvals, per option (PROPOSED `option_refs`) |
-| `decision` | both | Selected option(s); `rejected_options` with reasons; `fallback_options` with activation conditions |
+| `decision` | both | Selected option(s); `rejected_options` with reasons; `fallback_options` with activation conditions (order comes from `options[].rank`) |
 | `execution`, `outcomes` | reviewer | Lifecycle information, filled as it becomes available; `execution.deviations` records departures from the decision |
 
 ## 3. Candidate requirements
@@ -47,6 +47,8 @@ Plain-English meaning of each part: see `glossary.md`.
 - R6. When `decision.status` is `made`, every option MUST appear in exactly one of `selected_option_refs`, `rejected_options` or `fallback_options`. When not `made`, all three MUST be empty.
 - R7. A decision with status `made` MUST name `decided_by_ref`.
 - R8. The decision MAY differ from the recommendation (`recommended_option_refs` vs `selected_option_refs`). The record MUST preserve both.
+- R13. Every option MUST carry a `rank`. Ranks are unique integers running 1..n (1 = most preferred). A Consumer that cannot use the selected option (for example, approval was not granted) SHOULD move to the next available option in rank order, applying any `activation_conditions` of a fallback.
+- R14. If the selected option is not rank 1, `decision.rationale` MUST say why.
 
 **Authority**
 - R9. If a selected option falls under a requirement (its `option_refs`, or any option if absent), an `approved` approval for that requirement MUST exist and no `rejected` one.
@@ -56,7 +58,7 @@ Plain-English meaning of each part: see `glossary.md`.
 - R11. Unknown fields are not permitted in core objects. Vendor data goes in `extensions`, with namespaced keys (`org.example:key`).
 - R12. Consumers MUST ignore `extensions` they do not understand and MUST NOT fail on them.
 
-R1–R3, R5–R7, R9, R11 are checked by `tools/validate.py`. R4, R8, R10 and R12 need human or Consumer-side judgement.
+R1–R3, R5–R7, R9, R11, R13 and R14 are checked by `tools/validate.py`. R4, R8, R10 and R12 need human or Consumer-side judgement.
 
 ## 4. Enumerations (proposed, open for review)
 - `record.status`: draft, in_review, approved, superseded, withdrawn

@@ -615,6 +615,11 @@
           "type": "string",
           "minLength": 1
         },
+        "rank": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "PROPOSED. Producer preference, 1 = most preferred. Unique within the record. Agents use it to choose the next option when a preferred one is unavailable or not approved."
+        },
         "proposed_by_ref": {
           "$ref": "#/$defs/id"
         },
@@ -686,6 +691,7 @@
       },
       "required": [
         "id",
+        "rank",
         "description",
         "supporting_evidence_refs",
         "opposing_evidence_refs",

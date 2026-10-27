@@ -7,6 +7,7 @@ Where the sample record fits the use cases, and where this draft added things. E
 - Option fields renamed: `evidence_refs` -> `supporting_evidence_refs` (+ new `opposing_evidence_refs`); `objective_refs` -> `objectives_advanced_refs` (+ new `objectives_compromised_refs`); `expected_effects` -> `possible_outcomes`; `risks_and_uncertainties` -> `uncertainties`.
 - `recommendation.option_refs` -> `recommended_option_refs`.
 - `decision.rejected_options` and `decision.fallback_options` added. **`options[].disposition`, `disposition_rationale` and `activation_conditions` were removed** so the decision is the single place that says what happened to each option. This changes the original sample; confirm it is intended.
+- **`options[].rank` added (required)**: preference order so an agent knows what to try next when the preferred option is unavailable or not approved (R13, R14). `fallback_options` now carries only the reserve status and activation conditions, not ordering.
 - Added from the glossary: `context.service_targets`, `execution.deviations`, evidence kind `history`.
 
 ## Added beyond the original sample (all optional fields)
