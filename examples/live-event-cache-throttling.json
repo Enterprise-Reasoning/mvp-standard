@@ -1,0 +1,216 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-live-001",
+    "version": "1",
+    "status": "approved",
+    "created_at": "2026-10-27T12:00:00Z",
+    "updated_at": "2026-10-27T12:30:00Z",
+    "previous_version_ref": null,
+    "plan_ref": null,
+    "contributors": [
+      {
+        "id": "actor-lead",
+        "type": "human",
+        "name": "Incident lead",
+        "role": "decision_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "obj-avail",
+      "description": "Keep the service available for the full live event",
+      "priority": 1,
+      "success_criteria": []
+    },
+    {
+      "id": "obj-exp",
+      "description": "Protect the customer experience at peak",
+      "priority": 2,
+      "success_criteria": []
+    }
+  ],
+  "question": "Do we scale the cache now, or switch to the degraded mode?",
+  "event": {
+    "description": "Throttling alarms with latency and availability impact during a live event",
+    "occurred_at": null
+  },
+  "context": {
+    "description": "Live-event traffic: sharp spike before start, sustained fluctuating peak, drop at end",
+    "baseline": {
+      "description": "Expected peak behaviour for a live event"
+    },
+    "constraints": [],
+    "definition_refs": [],
+    "service_targets": []
+  },
+  "evidence": [
+    {
+      "id": "ev-signals",
+      "kind": "observation",
+      "description": "Throttling and latency signals during the event",
+      "source_ref": null,
+      "observed_at": null,
+      "limitations": []
+    },
+    {
+      "id": "ev-loadtest",
+      "kind": "test_result",
+      "description": "Load tests show the cache can scale beyond current capacity",
+      "source_ref": null,
+      "observed_at": null,
+      "limitations": [
+        {
+          "description": "Test conditions, not production at peak"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-sat",
+      "about": "situation",
+      "statement": "Cache saturation is the constraint",
+      "evidence_refs": [
+        "ev-signals"
+      ],
+      "uncertainty": {
+        "description": "High confidence in diagnosis",
+        "assessment": "high"
+      }
+    },
+    {
+      "id": "claim-headroom",
+      "about": "action_effect",
+      "statement": "Tested cache headroom can relieve the throttling",
+      "evidence_refs": [
+        "ev-loadtest"
+      ],
+      "uncertainty": {
+        "description": "Scale-up may not complete cleanly at peak",
+        "assessment": "medium",
+        "would_change_if": "Scale-up stalls or throttling persists after a few minutes"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opt-scale",
+      "description": "Scale up the cache cluster",
+      "tested_status": {
+        "status": "load_test",
+        "evidence_refs": [
+          "ev-loadtest"
+        ]
+      },
+      "supporting_evidence_refs": [
+        "ev-loadtest"
+      ],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-avail",
+        "obj-exp"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "Throttling relieved, full experience kept"
+        }
+      ],
+      "uncertainties": [
+        {
+          "description": "Riskier-looking mid-incident"
+        }
+      ]
+    },
+    {
+      "id": "opt-degraded",
+      "description": "Emergency switch to degraded experience",
+      "time_to_effect": "PT5M",
+      "tested_status": {
+        "status": "production"
+      },
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-avail"
+      ],
+      "objectives_compromised_refs": [
+        "obj-exp"
+      ],
+      "possible_outcomes": [
+        {
+          "description": "Dependable relief; visibly worse for customers"
+        }
+      ],
+      "uncertainties": []
+    }
+  ],
+  "reasoning": [
+    {
+      "id": "step-1",
+      "producer_ref": "actor-lead",
+      "type": "judgment",
+      "description": "Judge mid-incident scaling safe because the path was load-tested",
+      "input_refs": [
+        "ev-loadtest",
+        "claim-sat",
+        "claim-headroom"
+      ],
+      "output_refs": [
+        "opt-scale"
+      ],
+      "rationale": null
+    }
+  ],
+  "recommendation": {
+    "rationale": "Relieve throttling while preserving full experience",
+    "producer_ref": "actor-lead",
+    "recommended_option_refs": [
+      "opt-scale"
+    ]
+  },
+  "decision_authority": {
+    "oversight_mode": "collaboration",
+    "policy_refs": [],
+    "requirements": [],
+    "approvals": [],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "dec-1",
+    "status": "made",
+    "selected_option_refs": [
+      "opt-scale"
+    ],
+    "decided_by_ref": "actor-lead",
+    "decided_at": null,
+    "rationale": "Proceed with the tested scale-up path",
+    "rejected_options": [],
+    "fallback_options": [
+      {
+        "option_ref": "opt-degraded",
+        "activation_conditions": [
+          {
+            "description": "Throttling has not cleared after scale-up",
+            "reevaluate_after": "PT5M"
+          }
+        ],
+        "rationale": "Lower experience quality; held in reserve"
+      }
+    ]
+  },
+  "execution": {
+    "status": "completed",
+    "actions": []
+  },
+  "outcomes": [
+    {
+      "id": "out-1",
+      "description": "Throttling cleared; customers kept the full experience for the rest of the event",
+      "decision_ref": "dec-1"
+    }
+  ],
+  "extensions": {}
+}
