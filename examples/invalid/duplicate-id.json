@@ -1,0 +1,265 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-checkout-001",
+    "version": "2",
+    "status": "approved",
+    "created_at": "2026-10-27T09:12:00Z",
+    "updated_at": "2026-10-27T10:05:00Z",
+    "previous_version_ref": "rr-checkout-001@1",
+    "plan_ref": null,
+    "contributors": [
+      {
+        "id": "actor-sre-agent",
+        "type": "ai_agent",
+        "name": "Observability/SRE agent",
+        "role": "producer"
+      },
+      {
+        "id": "actor-commander",
+        "type": "human",
+        "name": "Incident commander",
+        "role": "decision_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "obj-checkout",
+      "description": "Preserve successful customer checkout during the promotion",
+      "priority": 1,
+      "success_criteria": [
+        {
+          "description": "Checkout 5xx rate returns toward baseline (0.2%)"
+        }
+      ]
+    },
+    {
+      "id": "obj-reliability",
+      "description": "Maintain overall service reliability",
+      "priority": 2,
+      "success_criteria": []
+    }
+  ],
+  "question": "How do we reduce backend pressure without harming checkout?",
+  "event": {
+    "description": "p95 checkout API latency rose from 300 ms to 2.5 s, HTTP 5xx from 0.2% to 6%, traffic doubled in ten minutes",
+    "occurred_at": "2026-10-27T09:02:00Z",
+    "scope": "checkout API, promotion traffic"
+  },
+  "context": {
+    "description": "E-commerce promotion. Checkout is critical; recommendation traffic is lower priority.",
+    "baseline": {
+      "description": "p95 latency 300 ms; 5xx rate 0.2%"
+    },
+    "constraints": [
+      {
+        "id": "con-1",
+        "description": "Global rate limiting requires incident-commander approval"
+      }
+    ],
+    "definition_refs": []
+  },
+  "evidence": [
+    {
+      "id": "ev-latency",
+      "kind": "observation",
+      "description": "p95 checkout latency 2.5 s (baseline 300 ms)",
+      "source_ref": "metrics://checkout/p95_latency",
+      "observed_at": "2026-10-27T09:10:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-latency",
+      "kind": "observation",
+      "description": "HTTP 5xx rate 6% (baseline 0.2%)",
+      "source_ref": "metrics://checkout/http_5xx_rate",
+      "observed_at": "2026-10-27T09:10:00Z",
+      "measurement_window": {
+        "start": "2026-10-27T09:00:00Z",
+        "end": "2026-10-27T09:10:00Z"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ev-traffic",
+      "kind": "observation",
+      "description": "Traffic doubled within ten minutes",
+      "source_ref": "metrics://edge/request_rate",
+      "observed_at": "2026-10-27T09:10:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-after",
+      "kind": "observation",
+      "description": "Checkout error rate measured at 0.8% after mitigation",
+      "source_ref": "metrics://checkout/http_5xx_rate",
+      "observed_at": "2026-10-27T09:50:00Z",
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-saturation",
+      "about": "situation",
+      "statement": "Saturation contributes to the failures",
+      "evidence_refs": [
+        "ev-latency",
+        "ev-5xx",
+        "ev-traffic"
+      ],
+      "uncertainty": {
+        "description": "Root cause remains uncertain",
+        "assessment": null,
+        "would_change_if": "Traces showing failures originate in a dependency rather than load"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opt-global-rl",
+      "rank": 1,
+      "description": "Apply global rate limiting",
+      "proposed_by_ref": "actor-sre-agent",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-reliability"
+      ],
+      "objectives_compromised_refs": [
+        "obj-checkout"
+      ],
+      "possible_outcomes": [
+        {
+          "description": "Reduces backend pressure"
+        },
+        {
+          "description": "Also limits checkout traffic, the protected objective"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "id": "opt-throttle-reco",
+      "rank": 2,
+      "description": "Throttle recommendation traffic",
+      "proposed_by_ref": "actor-commander",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-checkout",
+        "obj-reliability"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "Relieves backend pressure while keeping checkout capacity"
+        }
+      ],
+      "uncertainties": []
+    }
+  ],
+  "reasoning": [
+    {
+      "id": "step-1",
+      "producer_ref": "actor-sre-agent",
+      "type": "inference",
+      "description": "Infer saturation from traffic growth coinciding with latency and 5xx rise",
+      "input_refs": [
+        "ev-latency",
+        "ev-5xx",
+        "ev-traffic"
+      ],
+      "output_refs": [
+        "claim-saturation"
+      ],
+      "rationale": null
+    },
+    {
+      "id": "step-2",
+      "producer_ref": "actor-commander",
+      "type": "judgment",
+      "description": "Judge that limiting lower-priority traffic protects checkout better than global limiting",
+      "input_refs": [
+        "claim-saturation",
+        "obj-checkout"
+      ],
+      "output_refs": [
+        "opt-throttle-reco"
+      ],
+      "rationale": null
+    }
+  ],
+  "recommendation": {
+    "rationale": "Reduce backend pressure",
+    "producer_ref": "actor-sre-agent",
+    "recommended_option_refs": [
+      "opt-global-rl"
+    ]
+  },
+  "decision_authority": {
+    "oversight_mode": "approval",
+    "policy_refs": [],
+    "requirements": [
+      {
+        "id": "req-global-rl",
+        "description": "Global rate limiting requires incident-commander approval",
+        "option_refs": [
+          "opt-global-rl"
+        ],
+        "approver_role": "incident_commander"
+      }
+    ],
+    "approvals": [
+      {
+        "id": "appr-1",
+        "requirement_ref": "req-global-rl",
+        "result": "rejected",
+        "decided_by_ref": "actor-commander",
+        "decided_at": "2026-10-27T09:20:00Z",
+        "rationale": "Protects checkout"
+      }
+    ],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "dec-1",
+    "status": "made",
+    "selected_option_refs": [
+      "opt-throttle-reco"
+    ],
+    "decided_by_ref": "actor-commander",
+    "decided_at": "2026-10-27T09:20:00Z",
+    "rationale": "Reject global rate limiting; throttle recommendation traffic instead",
+    "rejected_options": [
+      {
+        "option_ref": "opt-global-rl",
+        "rationale": "Would constrain critical checkout traffic; approval not granted"
+      }
+    ],
+    "fallback_options": []
+  },
+  "execution": {
+    "status": "completed",
+    "actions": [
+      {
+        "id": "act-1",
+        "description": "Throttle recommendation traffic",
+        "option_ref": "opt-throttle-reco",
+        "performed_by_ref": "actor-commander"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "out-1",
+      "description": "Checkout error rate fell to 0.8%",
+      "observed_at": "2026-10-27T09:50:00Z",
+      "decision_ref": "dec-1",
+      "evidence_refs": [
+        "ev-after"
+      ]
+    }
+  ],
+  "extensions": {}
+}

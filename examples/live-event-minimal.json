@@ -1,0 +1,141 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-001",
+    "version": "1",
+    "status": "draft",
+    "created_at": "2026-10-27T12:00:00Z",
+    "updated_at": "2026-10-27T12:00:00Z",
+    "previous_version_ref": null,
+    "plan_ref": null,
+    "contributors": [
+      {
+        "id": "actor-001",
+        "type": "human",
+        "name": "Incident lead",
+        "role": "decision_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "objective-001",
+      "description": "Maintain service availability",
+      "success_criteria": []
+    }
+  ],
+  "question": "Do we scale the cache or switch to degraded mode?",
+  "event": {
+    "description": "Throttling and latency during a live event",
+    "occurred_at": null
+  },
+  "context": {
+    "description": "Peak live-event traffic",
+    "baseline": null,
+    "constraints": [],
+    "definition_refs": []
+  },
+  "evidence": [
+    {
+      "id": "evidence-001",
+      "description": "Load-test results demonstrate scale-up headroom",
+      "source_ref": null,
+      "observed_at": null,
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-001",
+      "statement": "Cache throttling is the primary constraint",
+      "evidence_refs": [],
+      "uncertainty": {
+        "description": "Diagnosis remains provisional",
+        "assessment": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "option-001",
+      "rank": 1,
+      "description": "Scale the cache",
+      "supporting_evidence_refs": [
+        "evidence-001"
+      ],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "objective-001"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [],
+      "uncertainties": []
+    },
+    {
+      "id": "option-002",
+      "rank": 2,
+      "description": "Switch to degraded mode",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "objective-001"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [],
+      "uncertainties": []
+    }
+  ],
+  "reasoning": [
+    {
+      "id": "step-001",
+      "producer_ref": "actor-001",
+      "description": "Compare scale-up evidence with current conditions",
+      "input_refs": [
+        "evidence-001",
+        "claim-001"
+      ],
+      "output_refs": [
+        "option-001"
+      ],
+      "rationale": "The tested scale-up path appears applicable"
+    }
+  ],
+  "recommendation": {
+    "rationale": "Relieve throttling while preserving full experience",
+    "producer_ref": "actor-001",
+    "recommended_option_refs": [
+      "option-001"
+    ]
+  },
+  "decision_authority": {
+    "oversight_mode": "collaboration",
+    "policy_refs": [],
+    "requirements": [],
+    "approvals": [],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "decision-001",
+    "status": "made",
+    "selected_option_refs": [
+      "option-001"
+    ],
+    "decided_by_ref": "actor-001",
+    "decided_at": null,
+    "rationale": "Proceed with the tested scale-up path",
+    "rejected_options": [],
+    "fallback_options": [
+      {
+        "option_ref": "option-002",
+        "activation_conditions": [],
+        "rationale": null
+      }
+    ]
+  },
+  "execution": {
+    "status": "not_recorded",
+    "actions": []
+  },
+  "outcomes": [],
+  "extensions": {}
+}
