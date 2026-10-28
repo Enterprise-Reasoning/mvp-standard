@@ -1,0 +1,263 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-checkout-002",
+    "version": "1",
+    "status": "approved",
+    "created_at": "2026-09-14T14:05:00Z",
+    "updated_at": "2026-09-14T14:12:00Z",
+    "previous_version_ref": null,
+    "plan_ref": null,
+    "contributors": [
+      {
+        "id": "actor-producer",
+        "type": "ai_agent",
+        "name": "Diagnosis agent",
+        "role": "producer"
+      },
+      {
+        "id": "actor-consumer",
+        "type": "ai_agent",
+        "name": "Decision agent",
+        "role": "consumer"
+      },
+      {
+        "id": "actor-commander",
+        "type": "human",
+        "name": "Incident commander",
+        "role": "decision_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "obj-checkout",
+      "description": "Preserve successful customer checkout during the promotion",
+      "priority": 1,
+      "success_criteria": [
+        {
+          "description": "Checkout 5xx rate returns toward baseline (0.2%)"
+        }
+      ]
+    },
+    {
+      "id": "obj-reliability",
+      "description": "Maintain overall service reliability",
+      "priority": 2,
+      "success_criteria": []
+    }
+  ],
+  "question": "How do we restore checkout latency during the flash sale?",
+  "event": {
+    "description": "Checkout p95 latency rose to 1.8 s; checkout-api CPU at 92%; backend pool normal",
+    "occurred_at": "2026-09-14T14:00:00Z",
+    "scope": "checkout API"
+  },
+  "context": {
+    "description": "Flash sale. Checkout-api instances CPU-bound.",
+    "baseline": {
+      "description": "p95 latency 300 ms; 5xx rate 0.2%"
+    },
+    "constraints": [],
+    "definition_refs": []
+  },
+  "evidence": [
+    {
+      "id": "ev-cpu",
+      "kind": "observation",
+      "description": "checkout-api CPU 92% (baseline 45%)",
+      "source_ref": "metrics://checkout/cpu",
+      "observed_at": "2026-09-14T14:05:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-pool",
+      "kind": "observation",
+      "description": "Backend connection pool 48% (normal)",
+      "source_ref": "metrics://backend/pool",
+      "observed_at": "2026-09-14T14:05:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-lat",
+      "kind": "observation",
+      "description": "p95 checkout latency 1.8 s (baseline 300 ms)",
+      "source_ref": "metrics://checkout/p95",
+      "observed_at": "2026-09-14T14:05:00Z",
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-cpu",
+      "about": "situation",
+      "statement": "Checkout-api is CPU-bound; the backend is not the constraint",
+      "evidence_refs": [
+        "ev-cpu",
+        "ev-pool",
+        "ev-lat"
+      ],
+      "uncertainty": {
+        "description": "Could be a code regression instead of load",
+        "assessment": null,
+        "would_change_if": "A deploy landed just before the rise"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opt-scale",
+      "rank": 1,
+      "description": "Scale checkout-api out by 50% replicas",
+      "proposed_by_ref": "actor-producer",
+      "supporting_evidence_refs": [
+        "ev-cpu"
+      ],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-checkout"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "CPU falls, latency recovers"
+        },
+        {
+          "description": "About 400 USD extra spend"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "id": "opt-throttle",
+      "rank": 2,
+      "description": "Throttle recommendation traffic",
+      "proposed_by_ref": "actor-producer",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [
+        "ev-pool"
+      ],
+      "objectives_advanced_refs": [
+        "obj-checkout"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "Little effect: backend is not saturated"
+        }
+      ],
+      "uncertainties": []
+    }
+  ],
+  "reasoning": [
+    {
+      "id": "step-1",
+      "producer_ref": "actor-producer",
+      "type": "comparison",
+      "description": "CPU high while backend pool is normal points at the service tier, not the backend",
+      "input_refs": [
+        "ev-cpu",
+        "ev-pool"
+      ],
+      "output_refs": [
+        "claim-cpu"
+      ],
+      "rationale": null
+    }
+  ],
+  "recommendation": {
+    "recommended_option_refs": [
+      "opt-scale"
+    ],
+    "rationale": "CPU-bound service tier: add capacity",
+    "producer_ref": "actor-producer"
+  },
+  "decision_authority": {
+    "oversight_mode": "approval",
+    "policy_refs": [],
+    "requirements": [
+      {
+        "id": "req-scale",
+        "description": "Scaling above +50% or above 500 USD needs commander approval",
+        "option_refs": [
+          "opt-scale"
+        ],
+        "approver_role": "incident_commander"
+      }
+    ],
+    "approvals": [
+      {
+        "id": "appr-1",
+        "requirement_ref": "req-scale",
+        "result": "approved",
+        "decided_by_ref": "actor-commander",
+        "decided_at": "2026-09-14T14:12:00Z",
+        "rationale": "Approved within +50% replicas and 500 USD"
+      }
+    ],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "dec-1",
+    "status": "made",
+    "selected_option_refs": [
+      "opt-scale"
+    ],
+    "rejected_options": [],
+    "fallback_options": [
+      {
+        "option_ref": "opt-throttle",
+        "activation_conditions": [
+          {
+            "description": "Only if backend pool saturates"
+          }
+        ],
+        "rationale": null
+      }
+    ],
+    "decided_by_ref": "actor-commander",
+    "decided_at": "2026-09-14T14:12:00Z",
+    "rationale": "Scale out; backend is healthy so throttling would not help"
+  },
+  "execution": {
+    "status": "completed",
+    "actions": [
+      {
+        "id": "act-1",
+        "description": "Scale checkout-api replicas +50%",
+        "option_ref": "opt-scale",
+        "performed_by_ref": "actor-consumer",
+        "performed_at": "2026-09-14T14:12:00Z"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "out-1",
+      "description": "p95 latency back to 320 ms",
+      "observed_at": "2026-09-14T14:12:00Z",
+      "decision_ref": "dec-1",
+      "evidence_refs": [
+        "ev-lat"
+      ]
+    }
+  ],
+  "extensions": {
+    "org.example:precedent": {
+      "service": "checkout-api",
+      "root_cause_class": "checkout_service_cpu_bound",
+      "action_class": "scale_out_service",
+      "autonomy": {
+        "allowed": true,
+        "granted_by": "actor-commander",
+        "conditions": [
+          "checkout-api CPU > 80%",
+          "backend pool < 70%",
+          "max +50% replicas",
+          "estimated cost <= 500 USD"
+        ]
+      },
+      "lesson": "Do not throttle recommendations when the backend is healthy: check the pool first."
+    }
+  }
+}

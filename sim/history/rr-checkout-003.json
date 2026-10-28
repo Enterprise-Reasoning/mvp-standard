@@ -1,0 +1,428 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-checkout-003",
+    "version": "1",
+    "status": "approved",
+    "created_at": "2026-10-12T19:10:00Z",
+    "updated_at": "2026-10-12T19:12:00Z",
+    "previous_version_ref": null,
+    "plan_ref": null,
+    "contributors": [
+      {
+        "id": "actor-producer",
+        "type": "ai_agent",
+        "name": "Diagnosis agent",
+        "role": "producer"
+      },
+      {
+        "id": "actor-consumer",
+        "type": "ai_agent",
+        "name": "Decision agent",
+        "role": "consumer"
+      },
+      {
+        "id": "actor-commander",
+        "type": "human",
+        "name": "Incident commander",
+        "role": "decision_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "obj-checkout",
+      "description": "Preserve successful customer checkout during the promotion",
+      "priority": 1,
+      "success_criteria": [
+        {
+          "description": "Checkout 5xx rate returns toward baseline (0.2%)"
+        }
+      ]
+    },
+    {
+      "id": "obj-reliability",
+      "description": "Maintain overall service reliability",
+      "priority": 2,
+      "success_criteria": []
+    }
+  ],
+  "question": "How do we stop checkout 5xx during the evening promotion without harming checkout?",
+  "event": {
+    "description": "Checkout 5xx rose from 0.2% to 4.8% over 6 minutes while recommendation traffic tripled",
+    "occurred_at": "2026-10-12T19:04:00Z",
+    "scope": "checkout API"
+  },
+  "context": {
+    "description": "Evening promotion. Checkout and recommendations share the backend connection pool.",
+    "baseline": {
+      "description": "p95 latency 300 ms; 5xx rate 0.2%"
+    },
+    "constraints": [],
+    "definition_refs": []
+  },
+  "evidence": [
+    {
+      "id": "ev-5xx",
+      "kind": "observation",
+      "description": "Checkout 5xx 4.8% (baseline 0.2%)",
+      "source_ref": "metrics://checkout/checkout_5xx_pct",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-reco",
+      "kind": "observation",
+      "description": "Recommendation request rate 1250 rps (baseline 300), tripled from 19:04",
+      "source_ref": "metrics://edge/reco_request_rate",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-chk-rate",
+      "kind": "observation",
+      "description": "Checkout request rate 480 rps (baseline 400), nearly flat",
+      "source_ref": "metrics://checkout/checkout_request_rate",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-pool",
+      "kind": "observation",
+      "description": "Backend connection pool at 100% from 19:06",
+      "source_ref": "metrics://backend/backend_conn_pool_util_pct",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-deploy",
+      "kind": "observation",
+      "description": "No deploys or flag changes in the last 2 hours",
+      "source_ref": "events://deploys",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-hist",
+      "kind": "observation",
+      "description": "rr-checkout-001: same pattern, throttling recommendation traffic fixed it; commander granted repeat autonomy",
+      "source_ref": "record://rr-checkout-001",
+      "observed_at": "2026-10-12T19:09:00Z",
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-1",
+      "about": "situation",
+      "statement": "The pool saturated at 19:06, before 5xx rose: saturation precedes the errors",
+      "evidence_refs": [
+        "ev-pool",
+        "ev-5xx"
+      ],
+      "uncertainty": {
+        "description": "Timing resolution is one minute",
+        "assessment": null,
+        "would_change_if": "Checkout errors started before the pool filled"
+      }
+    },
+    {
+      "id": "claim-2",
+      "about": "situation",
+      "statement": "The extra load is recommendation traffic, not checkout: reco tripled while checkout is flat",
+      "evidence_refs": [
+        "ev-reco",
+        "ev-chk-rate"
+      ],
+      "uncertainty": {
+        "description": "Other callers might also use the pool",
+        "assessment": null,
+        "would_change_if": "Pool-consumer breakdown shows another caller"
+      }
+    },
+    {
+      "id": "claim-3",
+      "about": "situation",
+      "statement": "No change event explains it",
+      "evidence_refs": [
+        "ev-deploy"
+      ],
+      "uncertainty": {
+        "description": "Config changes outside the deploy system are not visible",
+        "assessment": null,
+        "would_change_if": "An out-of-band config change is found"
+      }
+    },
+    {
+      "id": "claim-4",
+      "about": "situation",
+      "statement": "Root cause: low-priority recommendation traffic saturates the shared backend and starves checkout",
+      "evidence_refs": [
+        "ev-pool",
+        "ev-reco",
+        "ev-5xx",
+        "ev-hist"
+      ],
+      "uncertainty": {
+        "description": "Inferred, not confirmed by traces",
+        "assessment": null,
+        "would_change_if": "Throttling reco does not lower the pool"
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opt-throttle-reco",
+      "rank": 1,
+      "description": "Throttle recommendation traffic by 50%",
+      "proposed_by_ref": "actor-producer",
+      "supporting_evidence_refs": [
+        "ev-pool",
+        "ev-reco",
+        "ev-hist"
+      ],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-checkout",
+        "obj-reliability"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "Pool drains, checkout 5xx recovers"
+        },
+        {
+          "description": "Recommendations degraded temporarily"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "id": "opt-global-rl",
+      "rank": 2,
+      "description": "Apply global rate limiting",
+      "proposed_by_ref": "actor-producer",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [
+        "ev-chk-rate"
+      ],
+      "objectives_advanced_refs": [
+        "obj-reliability"
+      ],
+      "objectives_compromised_refs": [
+        "obj-checkout"
+      ],
+      "possible_outcomes": [
+        {
+          "description": "Also limits checkout, the protected objective"
+        }
+      ],
+      "uncertainties": []
+    },
+    {
+      "id": "opt-scale-backend",
+      "rank": 3,
+      "description": "Scale the shared backend",
+      "proposed_by_ref": "actor-producer",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-checkout"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [
+        {
+          "description": "Slow to take effect, costly"
+        }
+      ],
+      "uncertainties": [
+        {
+          "description": "Time to effect unknown"
+        }
+      ]
+    }
+  ],
+  "reasoning": [
+    {
+      "id": "step-1",
+      "producer_ref": "actor-producer",
+      "type": "comparison",
+      "description": "Compare onset times: pool saturates before 5xx rises",
+      "input_refs": [
+        "ev-pool",
+        "ev-5xx"
+      ],
+      "output_refs": [
+        "claim-1"
+      ],
+      "rationale": null
+    },
+    {
+      "id": "step-2",
+      "producer_ref": "actor-producer",
+      "type": "comparison",
+      "description": "Compare traffic by class: reco tripled, checkout flat",
+      "input_refs": [
+        "ev-reco",
+        "ev-chk-rate"
+      ],
+      "output_refs": [
+        "claim-2"
+      ],
+      "rationale": null
+    },
+    {
+      "id": "step-3",
+      "producer_ref": "actor-producer",
+      "type": "validation",
+      "description": "Rule out a deploy or flag change",
+      "input_refs": [
+        "ev-deploy"
+      ],
+      "output_refs": [
+        "claim-3"
+      ],
+      "rationale": null
+    },
+    {
+      "id": "step-4",
+      "producer_ref": "actor-producer",
+      "type": "inference",
+      "description": "Combine timing, traffic mix and no-change into a root cause; matches rr-checkout-001",
+      "input_refs": [
+        "claim-1",
+        "claim-2",
+        "claim-3",
+        "ev-hist"
+      ],
+      "output_refs": [
+        "claim-4"
+      ],
+      "rationale": null
+    },
+    {
+      "id": "step-5",
+      "producer_ref": "actor-producer",
+      "type": "judgment",
+      "description": "The precedent action fits and its autonomy conditions hold: 5xx>1%, pool>=90%, reco-only throttle",
+      "input_refs": [
+        "claim-4",
+        "ev-hist"
+      ],
+      "output_refs": [
+        "opt-throttle-reco"
+      ],
+      "rationale": null
+    }
+  ],
+  "recommendation": {
+    "recommended_option_refs": [
+      "opt-throttle-reco"
+    ],
+    "rationale": "Root cause matches rr-checkout-001 and the precedent's conditions hold",
+    "producer_ref": "actor-producer"
+  },
+  "decision_authority": {
+    "oversight_mode": "pre_approved",
+    "policy_refs": [
+      "rr-checkout-001"
+    ],
+    "requirements": [
+      {
+        "id": "req-throttle",
+        "description": "Production traffic changes need commander approval unless a precedent grants autonomy",
+        "option_refs": [
+          "opt-throttle-reco"
+        ],
+        "approver_role": "incident_commander"
+      },
+      {
+        "id": "req-global-rl",
+        "description": "Global rate limiting always needs commander approval",
+        "option_refs": [
+          "opt-global-rl"
+        ],
+        "approver_role": "incident_commander"
+      }
+    ],
+    "approvals": [
+      {
+        "id": "appr-1",
+        "requirement_ref": "req-throttle",
+        "result": "approved",
+        "decided_by_ref": "actor-consumer",
+        "decided_at": "2026-10-12T19:12:00Z",
+        "rationale": "Pre-approved by precedent rr-checkout-001: 5xx 4.8% > 1%, pool 100% >= 90%, reco-only 50% throttle"
+      }
+    ],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "dec-1",
+    "status": "made",
+    "selected_option_refs": [
+      "opt-throttle-reco"
+    ],
+    "rejected_options": [
+      {
+        "option_ref": "opt-global-rl",
+        "rationale": "Would limit checkout, the protected objective; always needs commander approval"
+      }
+    ],
+    "fallback_options": [
+      {
+        "option_ref": "opt-scale-backend",
+        "activation_conditions": [
+          {
+            "description": "Pool still >= 90% 10 minutes after throttling"
+          }
+        ],
+        "rationale": null
+      }
+    ],
+    "decided_by_ref": "actor-consumer",
+    "decided_at": "2026-10-12T19:12:00Z",
+    "rationale": "Precedent rr-checkout-001 grants autonomy; all conditions verified against current evidence"
+  },
+  "execution": {
+    "status": "completed",
+    "actions": [
+      {
+        "id": "act-1",
+        "description": "Throttle recommendation traffic by 50%",
+        "option_ref": "opt-throttle-reco",
+        "performed_by_ref": "actor-consumer",
+        "performed_at": "2026-10-12T19:12:00Z"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "id": "out-1",
+      "description": "Checkout 5xx back to 0.3% within 8 minutes",
+      "observed_at": "2026-10-12T19:12:00Z",
+      "decision_ref": "dec-1",
+      "evidence_refs": [
+        "ev-5xx"
+      ]
+    }
+  ],
+  "extensions": {
+    "org.example:precedent": {
+      "service": "checkout-api",
+      "root_cause_class": "shared_backend_saturation_by_low_priority_traffic",
+      "action_class": "throttle_low_priority_traffic",
+      "precedent_ref": "rr-checkout-001",
+      "autonomy": {
+        "allowed": true,
+        "granted_by": "actor-commander",
+        "conditions": [
+          "checkout 5xx > 1%",
+          "backend connection pool or CPU saturated (>= 90%)",
+          "throttle applies only to recommendation traffic, max 50% reduction"
+        ]
+      },
+      "lesson": "Worked example: agent root-caused and acted alone under rr-checkout-001."
+    }
+  }
+}
