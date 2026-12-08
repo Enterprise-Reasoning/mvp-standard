@@ -10,6 +10,7 @@ Working draft of the Enterprise Reasoning Decision Record (schema v0.2). Not an 
 - `examples/` — valid records (`live-event-minimal.json` is the original sample, unchanged); `examples/invalid/` — records that must be rejected
 - `tools/validate.py` — schema + reference-integrity + approval-rule checks
 - `use-cases/devsecops/` — DevSecOps use case: scope note and worked examples mapped against v0.2 (discussion draft)
+- `use-cases/TEMPLATE.md` — template for worked examples in any domain
 
 ```
 pip install jsonschema

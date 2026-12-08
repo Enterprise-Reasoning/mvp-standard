@@ -38,14 +38,15 @@ Where the sample record fits the use cases, and where this draft added things. E
 21. Licence/patent policy for the schema (see `standard/GOVERNANCE.md`).
 
 ## From the DevSecOps use case (`use-cases/devsecops/library-vulnerability.md`)
-Gaps found by worked example 1. Details and proposals are in that file; DS numbers refer to it. Not yet proposals: examples 2 and 3 should test them first.
-22. (DS-1) Reusable plans cannot be represented; `plan_ref` is an opaque string. Extends 14.
+Gaps found by worked example 1. Details and proposals are in that file, grouped into four concepts (plans: DS-1; time limits: DS-3; authority: DS-6, DS-9; external references: DS-2, DS-10) plus small fixes. CR = `core-enterprise-reasoning-requirements.pdf`. Not yet proposals: the next examples should test them first.
+22. (DS-1) Reusable plans cannot be represented; `plan_ref` is an opaque string. Extends 14; CR 2.
 23. (DS-2) One decision per record, but one finding needs a decision per asset group. Extends 16.
 24. (DS-3) No expiry: remediation deadlines and time-limited approvals or risk acceptances. Extends 15.
 25. (DS-4) Activating a fallback during execution is free text in `execution.deviations`.
-26. (DS-5) Reasoning steps cannot reference `context.constraints` or `service_targets` (R2 rejects the reference).
+26. (DS-5) Reasoning steps cannot reference `context.constraints` or `service_targets` (R2 rejects the reference). CR 4.
 27. (DS-6) Roles and privileges: a record cannot say which role or permission an actor used, and separation of duties ("the producer may not approve") cannot be expressed or checked.
-28. (DS-7) No handling classification for records that are themselves sensitive.
+28. (DS-7) No handling classification for records that are themselves sensitive. CR 6.
 29. (DS-8) Domain identifiers (vulnerability ID, package URL, scores) and references to VEX and SSVC: a DevSecOps profile, not core.
 30. (DS-9) An approval granted by a plan or policy (an agent guardrail), rather than a person, has no proper form.
 31. (DS-10) Actions cannot link to external change, deployment or pull-request IDs; evidence has `source_ref`, actions have nothing.
+32. (DS-11) Records used as audit evidence have no tamper evidence (hash or signature). Pulled forward from the DevSecOps angle B (security of records).
