@@ -10,9 +10,28 @@
     "plan_ref": "plan://vuln-triage@3",
     "contributors": [
       {
-        "id": "actor-agent",
+        "id": "actor-remediation",
         "type": "ai_agent",
-        "name": "Remediation agent"
+        "name": "Remediation agent",
+        "role": "producer"
+      },
+      {
+        "id": "actor-ci",
+        "type": "software",
+        "name": "CI/CD pipeline",
+        "role": "evidence_source"
+      },
+      {
+        "id": "actor-guardrail",
+        "type": "ai_agent",
+        "name": "Guardrail agent",
+        "role": "approver"
+      },
+      {
+        "id": "actor-sec-lead",
+        "type": "human",
+        "name": "Security lead",
+        "role": "plan_owner"
       }
     ]
   },
@@ -46,7 +65,7 @@
     {
       "id": "ev-ci",
       "kind": "test_result",
-      "description": "CI passes on 1.4.1",
+      "description": "CI/CD pipeline: tests pass and re-scan finds no known vulnerabilities for build sha256:example-56001 (libdate 1.4.1)",
       "source_ref": "ci://runs/56001",
       "observed_at": "2026-12-04T11:30:00Z",
       "limitations": []
@@ -102,7 +121,7 @@
       "opt-upgrade"
     ],
     "rationale": "Patch-level fix that passes CI",
-    "producer_ref": "actor-agent"
+    "producer_ref": "actor-remediation"
   },
   "decision_authority": {
     "oversight_mode": "pre_approved",
@@ -112,10 +131,11 @@
     "requirements": [
       {
         "id": "req-1",
-        "description": "Patch-level upgrades that pass CI are pre-approved by the triage plan",
+        "description": "Patch-level upgrades whose exact build passes CI are pre-approved by plan vuln-triage@3 (owned by the security lead); approval is given by the guardrail agent, never the producer",
         "option_refs": [
           "opt-upgrade"
-        ]
+        ],
+        "approver_ref": "actor-guardrail"
       }
     ],
     "approvals": [
@@ -123,8 +143,9 @@
         "id": "appr-1",
         "requirement_ref": "req-1",
         "result": "approved",
-        "decided_by_ref": "actor-agent",
-        "rationale": "Pre-approved under plan vuln-triage@3"
+        "decided_by_ref": "actor-guardrail",
+        "decided_at": "2026-12-04T11:35:00Z",
+        "rationale": "Plan vuln-triage@3 conditions met by ev-ci for build sha256:example-56001: patch-level change, CI passed. Plan approved by actor-sec-lead."
       }
     ],
     "escalation_conditions": []
@@ -135,22 +156,25 @@
     "selected_option_refs": [
       "opt-upgrade"
     ],
-    "decided_by_ref": "actor-agent",
+    "decided_by_ref": "actor-remediation",
     "rejected_options": [
       {
         "option_ref": "opt-defer",
         "rationale": "A fix is available and safe now"
       }
     ],
-    "fallback_options": []
+    "fallback_options": [],
+    "decided_at": "2026-12-04T11:36:00Z"
   },
   "execution": {
     "status": "completed",
     "actions": [
       {
         "id": "act-1",
-        "description": "Upgraded libdate to 1.4.1 in billing-api",
-        "option_ref": "opt-upgrade"
+        "description": "Deployed approved build sha256:example-56001 (libdate 1.4.1) to billing-api; change CHG-EXAMPLE-2001",
+        "option_ref": "opt-upgrade",
+        "performed_by_ref": "actor-ci",
+        "performed_at": "2026-12-04T12:05:00Z"
       }
     ]
   },

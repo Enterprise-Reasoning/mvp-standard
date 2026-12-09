@@ -16,6 +16,27 @@ Two angles:
 - **A. Security decisions as a use case:** what this folder covers. *In progress.*
 - **B. Security of Enterprise Reasoning itself:** tampered records, planted precedents that grant agents autonomy, prompt injection through evidence, agent impersonation, confidentiality of records. *Later; needs A's examples first. Record integrity is pulled forward as gap DS-11.*
 
+## Actors
+The smallest set that keeps the process reliable in an organization with dev teams, a small DevSecOps team, a product and marketing team and a program team. Each maps to a record `contributor` type.
+
+| Actor | Type | Team | Role in the record |
+|---|---|---|---|
+| Finding agent | AI agent | DevSecOps | Writes the `event` and `evidence`; re-scans after the change and writes the `outcome` |
+| Remediation agent | AI agent | Dev teams | Proposes `options` and `claims`; makes the change (`execution`) |
+| CI/CD pipeline | Software | Dev teams | Supplies test, scan and deploy results as `evidence`, tied to the exact build; deploys only an approved build |
+| Guardrail agent | AI agent | DevSecOps | Approves only what a plan allows; escalates everything else |
+| Impact agent | AI agent | Product | Assesses customer impact; drafts customer and disclosure messages |
+| Program agent | AI agent | Program | Tracks deadlines, open exceptions and metrics across records |
+| Security lead, tech lead, product owner, program manager | Human | One per team | Own their team's plan; approve what no plan covers |
+
+Rules:
+- The actor that proposes a change never approves it.
+- Plan conditions are checked against pipeline evidence, not the proposer's word.
+- An outcome is confirmed by a different actor from the one that made the change.
+- Every agent works under a plan approved by a named person.
+
+Routine fixes need no human. A person is brought in only when no plan covers the decision; product joins only when customers are affected. The standard cannot yet express approval granted by a plan or the rule against self-approval (gaps DS-9 and DS-6), so today these rules are followed, not validated.
+
 ## Topic areas
 | Area | Decisions it covers | Status |
 |---|---|---|
