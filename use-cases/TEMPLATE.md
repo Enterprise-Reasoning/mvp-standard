@@ -25,8 +25,8 @@ Discussion draft. Fictional throughout. Record: [`examples/<domain>-<name>.json`
 
 **Partial or missing:** the gaps below.
 
-## Gaps
-<!-- Number gaps with a domain prefix (DS- for DevSecOps). Group them under existing concepts first; add a new concept only if none fits. Mark each core (any domain would hit it) or profile (domain-specific). Add each to specification/open-issues.md. -->
+## What the standard could not express
+<!-- Open with one short paragraph: these are things the current format cannot capture, each a candidate change for the committee. Number gaps with a domain prefix (DS- for DevSecOps). Group them under existing concepts first; add a new concept only if none fits. Mark each core (any domain would hit it) or profile (domain-specific). Add each to specification/open-issues.md. -->
 
 ### Under existing concepts
 | Concept | What is missing in this example | Proposal | Gaps |
