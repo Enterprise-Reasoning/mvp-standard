@@ -1,0 +1,188 @@
+{
+  "schema_version": "0.2",
+  "record": {
+    "id": "rr-vuln-0002",
+    "version": "1",
+    "status": "approved",
+    "created_at": "2026-12-04T10:00:00Z",
+    "updated_at": "2026-12-04T12:10:00Z",
+    "previous_version_ref": null,
+    "plan_ref": "plan://vuln-triage@3",
+    "contributors": [
+      {
+        "id": "actor-remediation",
+        "type": "ai_agent",
+        "name": "Remediation agent",
+        "role": "producer"
+      },
+      {
+        "id": "actor-ci",
+        "type": "software",
+        "name": "CI/CD pipeline",
+        "role": "evidence_source"
+      },
+      {
+        "id": "actor-guardrail",
+        "type": "ai_agent",
+        "name": "Guardrail agent",
+        "role": "approver"
+      },
+      {
+        "id": "actor-sec-lead",
+        "type": "human",
+        "name": "Security lead",
+        "role": "plan_owner"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "obj-1",
+      "description": "Remove the vulnerability from billing-api within the policy window",
+      "success_criteria": []
+    }
+  ],
+  "question": "Can billing-api take the patched library now?",
+  "event": {
+    "description": "Scanner reported VULN-EXAMPLE-0002 (high) in libdate 1.4.0 used by billing-api",
+    "occurred_at": "2026-12-04T10:00:00Z"
+  },
+  "context": {
+    "description": "Internal service; fixed version 1.4.1 available. Fictional.",
+    "baseline": null,
+    "constraints": [],
+    "definition_refs": []
+  },
+  "evidence": [
+    {
+      "id": "ev-advisory",
+      "kind": "document",
+      "description": "Vendor advisory: fixed in 1.4.1, no API changes",
+      "source_ref": "advisory://libdate/2026-03",
+      "observed_at": "2026-12-04T10:00:00Z",
+      "limitations": []
+    },
+    {
+      "id": "ev-ci",
+      "kind": "test_result",
+      "description": "CI/CD pipeline: tests pass and re-scan finds no known vulnerabilities for build sha256:example-56001 (libdate 1.4.1)",
+      "source_ref": "ci://runs/56001",
+      "observed_at": "2026-12-04T11:30:00Z",
+      "limitations": []
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-safe",
+      "statement": "Upgrading to 1.4.1 is safe for billing-api",
+      "evidence_refs": [
+        "ev-advisory",
+        "ev-ci"
+      ],
+      "uncertainty": {
+        "description": "CI coverage of date handling is partial",
+        "assessment": null
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "opt-upgrade",
+      "rank": 1,
+      "description": "Upgrade to 1.4.1",
+      "supporting_evidence_refs": [
+        "ev-ci"
+      ],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [
+        "obj-1"
+      ],
+      "objectives_compromised_refs": [],
+      "possible_outcomes": [],
+      "uncertainties": []
+    },
+    {
+      "id": "opt-defer",
+      "rank": 2,
+      "description": "Defer to the next scheduled dependency refresh",
+      "supporting_evidence_refs": [],
+      "opposing_evidence_refs": [],
+      "objectives_advanced_refs": [],
+      "objectives_compromised_refs": [
+        "obj-1"
+      ],
+      "possible_outcomes": [],
+      "uncertainties": []
+    }
+  ],
+  "reasoning": [],
+  "recommendation": {
+    "recommended_option_refs": [
+      "opt-upgrade"
+    ],
+    "rationale": "Patch-level fix that passes CI",
+    "producer_ref": "actor-remediation"
+  },
+  "decision_authority": {
+    "oversight_mode": "pre_approved",
+    "policy_refs": [
+      "plan://vuln-triage@3"
+    ],
+    "requirements": [
+      {
+        "id": "req-1",
+        "description": "Patch-level upgrades whose exact build passes CI are pre-approved by plan vuln-triage@3",
+        "option_refs": [
+          "opt-upgrade"
+        ],
+        "approver_ref": "actor-guardrail"
+      }
+    ],
+    "approvals": [
+      {
+        "id": "appr-1",
+        "requirement_ref": "req-1",
+        "result": "approved",
+        "decided_by_ref": "actor-remediation",
+        "decided_at": "2026-12-04T11:35:00Z",
+        "rationale": "Plan conditions met by ev-ci: patch-level change, CI passed on this build",
+        "granted_by": {
+          "kind": "plan",
+          "plan_ref": "plan://vuln-triage@3",
+          "plan_approved_by_ref": "actor-sec-lead"
+        }
+      }
+    ],
+    "escalation_conditions": []
+  },
+  "decision": {
+    "id": "dec-1",
+    "status": "made",
+    "selected_option_refs": [
+      "opt-upgrade"
+    ],
+    "decided_by_ref": "actor-remediation",
+    "rejected_options": [
+      {
+        "option_ref": "opt-defer",
+        "rationale": "A fix is available and safe now"
+      }
+    ],
+    "fallback_options": [],
+    "decided_at": "2026-12-04T11:36:00Z"
+  },
+  "execution": {
+    "status": "completed",
+    "actions": [
+      {
+        "id": "act-1",
+        "description": "Deployed the approved build sha256:example-56001 (libdate 1.4.1) to billing-api; change CHG-EXAMPLE-2001",
+        "option_ref": "opt-upgrade",
+        "performed_by_ref": "actor-ci",
+        "performed_at": "2026-12-04T12:05:00Z"
+      }
+    ]
+  },
+  "outcomes": [],
+  "extensions": {}
+}

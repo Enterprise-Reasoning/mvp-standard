@@ -9,6 +9,7 @@ Where the sample record fits the use cases, and where this draft added things. E
 - `decision.rejected_options` and `decision.fallback_options` added. **`options[].disposition`, `disposition_rationale` and `activation_conditions` were removed** so the decision is the single place that says what happened to each option. This changes the original sample; confirm it is intended.
 - **`options[].rank` added (required)**: preference order so an agent knows what to try next when the preferred option is unavailable or not approved (R13, R14). `fallback_options` now carries only the reserve status and activation conditions, not ordering.
 - Added from the glossary: `context.service_targets`, `execution.deviations`, evidence kind `history`.
+- **Added from the DevSecOps gaps (all optional, PROPOSED; rules R15–R18):** `approvals[].expires_at` and `decision.due_by` (DS-3); `approvals[].granted_by` and `requirements[].excluded_approver_refs` (DS-6, DS-9); `decision.subject_refs`, `actions[].external_refs` and `approvals[].external_refs` (DS-2, DS-10); `execution.fallback_activations` (DS-4); constraints, service targets and activation conditions with an `id` are referenceable (DS-5); `record.handling` (DS-7). Existing records stay valid.
 
 ## Added beyond the original sample (all optional fields)
 1. `objectives[].priority` — ranks conflicting objectives.
@@ -38,15 +39,15 @@ Where the sample record fits the use cases, and where this draft added things. E
 21. Licence/patent policy for the schema (see `standard/GOVERNANCE.md`).
 
 ## From the DevSecOps use case (`use-cases/devsecops/library-vulnerability.md`)
-Gaps found by worked example 1. Details and proposals are in that file, grouped into four concepts (plans: DS-1; time limits: DS-3; authority: DS-6, DS-9; external references: DS-2, DS-10) plus small fixes. CR = `core-enterprise-reasoning-requirements.pdf`. Not yet proposals: the next examples should test them first.
-22. (DS-1) Reusable plans cannot be represented; `plan_ref` is an opaque string. Extends 14; CR 2.
-23. (DS-2) One decision per record, but one finding needs a decision per asset group. Extends 16.
-24. (DS-3) No expiry: remediation deadlines and time-limited approvals or risk acceptances. Extends 15.
-25. (DS-4) Activating a fallback during execution is free text in `execution.deviations`.
-26. (DS-5) Reasoning steps cannot reference `context.constraints` or `service_targets` (R2 rejects the reference). CR 4.
-27. (DS-6) Roles and privileges: a record cannot say which role or permission an actor used, and separation of duties ("the producer may not approve") cannot be expressed or checked.
-28. (DS-7) No handling classification for records that are themselves sensitive. CR 6.
-29. (DS-8) Domain identifiers (vulnerability ID, package URL, scores) and references to VEX and SSVC: a DevSecOps profile, not core.
-30. (DS-9) An approval granted by a plan or policy (an agent guardrail), rather than a person, has no proper form.
-31. (DS-10) Actions cannot link to external change, deployment or pull-request IDs; evidence has `source_ref`, actions have nothing.
-32. (DS-11) Records used as audit evidence have no tamper evidence (hash or signature). Pulled forward from the DevSecOps angle B (security of records).
+Gaps found by worked example 1. Details are in that file, grouped into four concepts (plans: DS-1; time limits: DS-3; authority: DS-6, DS-9; external references: DS-2, DS-10) plus small fixes. CR = `core-enterprise-reasoning-requirements.pdf`. Items marked **drafted** now have PROPOSED fields in the schema (see "Changes in this revision"); the next examples should test them before adoption. DS-1 and DS-11 are left open because a full solution is large: smaller versions are noted.
+22. (DS-1) Reusable plans cannot be represented; `plan_ref` is an opaque string. Extends 14; CR 2. **Open.** Smaller version: an optional `plan_step_ref` on steps and actions, with the plan format (for example a CACAO playbook or SSVC tree) left outside the core.
+23. (DS-2) One decision per record, but one finding needs a decision per asset group. Extends 16. **Drafted:** `decision.subject_refs`; per-asset status stays outside the record.
+24. (DS-3) No expiry: remediation deadlines and time-limited approvals or risk acceptances. Extends 15. **Drafted:** `approvals[].expires_at` (R15), `decision.due_by`.
+25. (DS-4) Activating a fallback during execution is free text in `execution.deviations`. **Drafted:** `execution.fallback_activations` (R18).
+26. (DS-5) Reasoning steps cannot reference `context.constraints` or `service_targets` (R2 rejects the reference). CR 4. **Drafted:** items with an `id` are referenceable (R2).
+27. (DS-6) Roles and privileges: a record cannot say which role or permission an actor used, and separation of duties ("the producer may not approve") cannot be expressed or checked. **Drafted:** `requirements[].excluded_approver_refs` (R17). Still open: the role or privilege an actor used.
+28. (DS-7) No handling classification for records that are themselves sensitive. CR 6. **Drafted:** `record.handling`.
+29. (DS-8) Domain identifiers (vulnerability ID, package URL, scores) and references to VEX and SSVC: a DevSecOps profile, not core. **Drafted:** `use-cases/devsecops/profile.md`.
+30. (DS-9) An approval granted by a plan or policy (an agent guardrail), rather than a person, has no proper form. **Drafted:** `approvals[].granted_by` (R16).
+31. (DS-10) Actions cannot link to external change, deployment or pull-request IDs; evidence has `source_ref`, actions have nothing. **Drafted:** `actions[].external_refs`, and `approvals[].external_refs` to tie an approval to the exact build.
+32. (DS-11) Records used as audit evidence have no tamper evidence (hash or signature). Pulled forward from the DevSecOps angle B (security of records). **Open.** Smaller version: an optional digest over the record in canonical JSON (RFC 8785), with signatures left to existing formats such as in-toto/DSSE or JWS.

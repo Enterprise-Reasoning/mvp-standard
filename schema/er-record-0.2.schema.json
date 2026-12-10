@@ -66,6 +66,26 @@
             "null"
           ]
         },
+        "handling": {
+          "type": "object",
+          "properties": {
+            "classification": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "classification"
+          ],
+          "additionalProperties": false,
+          "description": "PROPOSED (DS-7). How the record itself must be handled, e.g. a Traffic Light Protocol level or the organization's own classification."
+        },
         "contributors": {
           "type": "array",
           "minItems": 1,
@@ -312,6 +332,22 @@
             "string",
             "null"
           ]
+        },
+        "due_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "PROPOSED (DS-3). When the decision must be carried out, e.g. a remediation deadline."
+        },
+        "subject_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "PROPOSED (DS-2). What the decision applies to, outside the record: assets, services, finding IDs."
         }
       },
       "required": [
@@ -348,6 +384,12 @@
             "$ref": "#/$defs/text_item"
           },
           "description": "PROPOSED. Failures or departures from the decision."
+        },
+        "fallback_activations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fallback_activation"
+          }
         }
       },
       "required": [
@@ -833,6 +875,13 @@
           "items": {
             "$ref": "#/$defs/id"
           }
+        },
+        "excluded_approver_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "PROPOSED (DS-6). Contributors who may not approve this requirement, e.g. the producer (R17)."
         }
       },
       "required": [
@@ -871,6 +920,25 @@
             "string",
             "null"
           ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "PROPOSED (DS-3). After this time the approval no longer counts (R15)."
+        },
+        "granted_by": {
+          "$ref": "#/$defs/granted_by"
+        },
+        "external_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "PROPOSED (DS-10). What exactly was approved, outside the record: build digest, pull request, change ID."
         }
       },
       "required": [
@@ -880,6 +948,32 @@
         "decided_by_ref"
       ],
       "additionalProperties": false
+    },
+    "granted_by": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "plan"
+          ],
+          "description": "person: decided_by_ref decided directly. plan: decided_by_ref applied a pre-approved plan (R16)."
+        },
+        "plan_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Versioned plan or policy that grants the approval, e.g. plan://vuln-triage@3. Required when kind is plan."
+        },
+        "plan_approved_by_ref": {
+          "$ref": "#/$defs/id",
+          "description": "Contributor who approved that plan version."
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "PROPOSED (DS-9). Where the authority for an approval comes from."
     },
     "action": {
       "type": "object",
@@ -903,6 +997,14 @@
             "null"
           ],
           "format": "date-time"
+        },
+        "external_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "PROPOSED (DS-10). Change, deployment or pull-request IDs for this action."
         }
       },
       "required": [
@@ -910,6 +1012,54 @@
         "description"
       ],
       "additionalProperties": false
+    },
+    "fallback_activation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "option_ref": {
+          "$ref": "#/$defs/id",
+          "description": "A fallback named in decision.fallback_options."
+        },
+        "activated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "condition_ref": {
+          "$ref": "#/$defs/id",
+          "description": "The activation condition that was met."
+        },
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "action_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "option_ref",
+        "activated_at"
+      ],
+      "additionalProperties": false,
+      "description": "PROPOSED (DS-4). A fallback put into effect during execution (R18)."
     },
     "outcome": {
       "type": "object",
