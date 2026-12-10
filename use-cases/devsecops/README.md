@@ -4,7 +4,7 @@ Discussion draft for the standards committee. Not an adopted requirement. All or
 
 ## Summary
 - **The model fits security decisions.** A severity score is evidence, "exploitable here" is a claim, options are ranked with fallbacks, and authority depends on the option (an agent may patch alone; a risk acceptance needs a named person).
-- **Eleven gaps, ten of them core,** grouped into four concepts (plans, time limits, authority, external references) and small fixes. Nine are drafted as optional fields; plans and record integrity stay open.
+- **Eleven gaps, ten of them core,** grouped into four concepts (plans, time limits, authority, external references) and small fixes. Nine are drafted as optional fields; plans are sufficient for now and record integrity stays open.
 - **Why a security team would adopt it.** The same records produce program metrics with no extra work: time to remediate, SLA compliance, open exceptions and their approvers, outcomes per plan version (white paper section 8).
 - **Next:** a time-limited risk acceptance for a container image with no upstream fix.
 
