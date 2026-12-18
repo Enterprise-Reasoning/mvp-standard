@@ -39,3 +39,17 @@ A decision record is a JSON document. It captures enough information for someone
 | `decision.rejected_options` | Options rejected and why | Degraded mode rejected as the initial action because it reduces experience quality |
 | `decision.fallback_options` | Options held in reserve, with the conditions that trigger them (their order comes from `options[].rank`) | Activate degraded mode if scaling fails |
 | `outcomes` | What actually happened afterward | Throttling cleared; full experience preserved |
+
+## Authority, time and reference fields (PROPOSED)
+
+| Field | What it records | Example |
+|---|---|---|
+| `approvals[].granted_by` | Where the authority came from: a person deciding directly, or a named plan version that pre-approved this kind of action | Plan vuln-triage@3, approved by the security lead |
+| `approvals[].expires_at` | When the approval stops counting | Network restriction allowed for 30 days |
+| `approvals[].external_refs` | What exactly was approved, outside the record | The image digest that was tested |
+| `requirements[].excluded_approver_refs` | Who else may not approve (an AI agent can never approve its own proposal) | The engineer who wrote the change |
+| `decision.due_by` | When the decision must be carried out | Fix within 72 hours of detection |
+| `decision.subject_refs` | What the decision applies to, outside the record | The three internet-facing services |
+| `actions[].external_refs` | Change, deployment or pull-request IDs for an action | Change CHG-1001 |
+| `execution.fallback_activations` | A fallback put into effect: which one, when, why, and who approved it | Restriction activated after CI failed |
+| `record.handling` | How the record itself must be protected | Confidential until all assets are fixed |

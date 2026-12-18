@@ -6,6 +6,7 @@ TSR = {"type": "string", "format": "date-time"}
 STR = {"type": "string", "minLength": 1}
 NSTR = {"type": ["string", "null"]}
 def ids(): return {"type": "array", "items": {"$ref": "#/$defs/id"}}
+def ext(desc): return {"type": "array", "items": STR, "description": desc}
 def obj(props, required, **kw):
     d = {"type": "object", "properties": props, "required": required, "additionalProperties": False}
     d.update(kw); return d
@@ -66,15 +67,31 @@ defs = {
  "requirement": obj({
    "id": {"$ref": "#/$defs/id"}, "description": STR,
    "option_refs": dict(ids(), description="PROPOSED. Options this approval applies to; empty/absent = whole record."),
-   "approver_role": STR, "approver_ref": {"$ref": "#/$defs/id"}, "policy_refs": ids()},
+   "approver_role": STR, "approver_ref": {"$ref": "#/$defs/id"}, "policy_refs": ids(),
+   "excluded_approver_refs": dict(ids(), description="PROPOSED (DS-6). Contributors who may not approve this requirement, e.g. the producer (R17).")},
    ["id", "description"]),
  "approval": obj({
    "id": {"$ref": "#/$defs/id"}, "requirement_ref": {"$ref": "#/$defs/id"},
    "result": {"enum": ["approved", "rejected"]},
-   "decided_by_ref": {"$ref": "#/$defs/id"}, "decided_at": TS, "rationale": NSTR},
+   "decided_by_ref": {"$ref": "#/$defs/id"}, "decided_at": TS, "rationale": NSTR,
+   "expires_at": dict(TS, description="PROPOSED (DS-3). After this time the approval no longer counts (R15)."),
+   "granted_by": {"$ref": "#/$defs/granted_by"},
+   "external_refs": ext("PROPOSED (DS-10). What exactly was approved, outside the record: build digest, pull request, change ID.")},
    ["id", "requirement_ref", "result", "decided_by_ref"]),
+ "granted_by": obj({
+   "kind": {"enum": ["person", "plan"], "description": "person: decided_by_ref decided directly. plan: decided_by_ref applied a pre-approved plan (R16)."},
+   "plan_ref": dict(STR, description="Versioned plan or policy that grants the approval, e.g. plan://vuln-triage@3. Required when kind is plan."),
+   "plan_approved_by_ref": dict({"$ref": "#/$defs/id"}, description="Contributor who approved that plan version.")},
+   ["kind"], description="PROPOSED (DS-9). Where the authority for an approval comes from."),
  "action": obj({"id": {"$ref": "#/$defs/id"}, "description": STR, "option_ref": {"$ref": "#/$defs/id"},
-   "performed_by_ref": {"$ref": "#/$defs/id"}, "performed_at": TS}, ["id", "description"]),
+   "performed_by_ref": {"$ref": "#/$defs/id"}, "performed_at": TS,
+   "external_refs": ext("PROPOSED (DS-10). Change, deployment or pull-request IDs for this action.")}, ["id", "description"]),
+ "fallback_activation": obj({"id": {"$ref": "#/$defs/id"},
+   "option_ref": dict({"$ref": "#/$defs/id"}, description="A fallback named in decision.fallback_options."),
+   "activated_at": TS,
+   "condition_ref": dict({"$ref": "#/$defs/id"}, description="The activation condition that was met."),
+   "approval_refs": ids(), "action_refs": ids(), "rationale": NSTR},
+   ["id", "option_ref", "activated_at"], description="PROPOSED (DS-4). A fallback put into effect during execution (R18)."),
  "outcome": obj({"id": {"$ref": "#/$defs/id"}, "description": STR, "observed_at": TS,
    "decision_ref": {"$ref": "#/$defs/id"}, "evidence_refs": ids()}, ["id", "description"]),
 }
@@ -95,6 +112,8 @@ schema = {
     "status": {"enum": ["draft", "in_review", "approved", "superseded", "withdrawn"]},
     "created_at": TSR, "updated_at": TSR,
     "previous_version_ref": NSTR, "plan_ref": NSTR,
+    "handling": obj({"classification": STR, "reason": NSTR}, ["classification"],
+        description="PROPOSED (DS-7). How the record itself must be handled, e.g. a Traffic Light Protocol level or the organization's own classification."),
     "contributors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/contributor"}}},
     ["id", "version", "status", "created_at", "updated_at", "previous_version_ref", "plan_ref", "contributors"]),
   "objectives": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/objective"}},
@@ -126,10 +145,13 @@ schema = {
     "rejected_options": {"type": "array", "items": {"$ref": "#/$defs/rejected_option"}},
     "fallback_options": {"type": "array", "items": {"$ref": "#/$defs/fallback_option"}},
     "decided_by_ref": {"$ref": "#/$defs/id"},
-    "decided_at": TS, "rationale": NSTR}, ["id", "status", "selected_option_refs", "rejected_options", "fallback_options"]),
+    "decided_at": TS, "rationale": NSTR,
+    "due_by": dict(TS, description="PROPOSED (DS-3). When the decision must be carried out, e.g. a remediation deadline."),
+    "subject_refs": ext("PROPOSED (DS-2). What the decision applies to, outside the record: assets, services, finding IDs.")}, ["id", "status", "selected_option_refs", "rejected_options", "fallback_options"]),
   "execution": obj({"status": {"enum": ["not_recorded", "planned", "in_progress", "completed", "failed", "rolled_back"]},
     "actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
-    "deviations": {"type": "array", "items": {"$ref": "#/$defs/text_item"}, "description": "PROPOSED. Failures or departures from the decision."}},
+    "deviations": {"type": "array", "items": {"$ref": "#/$defs/text_item"}, "description": "PROPOSED. Failures or departures from the decision."},
+    "fallback_activations": {"type": "array", "items": {"$ref": "#/$defs/fallback_activation"}}},
     ["status", "actions"]),
   "outcomes": {"type": "array", "items": {"$ref": "#/$defs/outcome"}},
   "extensions": {"type": "object", "propertyNames": {"pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+:[A-Za-z0-9_.-]+$"},
